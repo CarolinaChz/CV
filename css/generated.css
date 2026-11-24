@@ -43,9 +43,12 @@ main > section > h2 {
   }
 }
 
+/* 64px duplicaba el paso de 2rem (32px) con el que styles.css separa el h2
+   de su contenido, y dejaba Experiencia, Educación y Certificaciones a 64px
+   cuando Perfil y Proyectos iban a 24/32px. Vuelve al paso 4x8. */
 .row > h2 {
   margin-top: 0;
-  margin-bottom: 64px;
+  margin-bottom: 32px;
 }
 
 /* El 1.1 es interlineado de titular, no de texto corrido: en párrafos y
