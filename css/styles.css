@@ -238,7 +238,7 @@ main > section > h2::after {
   display: grid;
   grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
   column-gap: clamp(1.5rem, 4vw, 3.5rem);
-  row-gap: 1.25rem;
+  row-gap: 16px;
   padding: clamp(2rem, 5vw, 3.75rem);
   border-radius: var(--radius);
   background:
@@ -268,7 +268,7 @@ main > section > h2::after {
 
 #about h2 {
   grid-column: 1 / -1;
-  margin-bottom: 0.25rem;
+  margin-bottom: 8px;
   color: var(--paper);
 }
 
@@ -389,12 +389,13 @@ main > section > h2::after {
 #projects {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.25rem;
+  column-gap: 1.25rem;
+  row-gap: 16px;
 }
 
 #projects > h2 {
   grid-column: 1 / -1;
-  margin-bottom: 0.75rem;
+  margin-bottom: 16px;
 }
 
 #projects .col-1-3 {

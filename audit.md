@@ -14,7 +14,8 @@ Bitácora de errores de jerarquía, tipografía y espacio detectados en `css/gen
 | 1.2 | Jerarquía del eyebrow | `.top-bar p { font-size: 0.875rem }` | 14 px: más grande que el `nav` (11.2 px) | `font-size: 0.68rem` |
 | 1.3 | Escala de encabezados | `main > section > h2 { font-size: 2.25rem }` | 36 px fijos de 1280 a 640 px | `clamp(1.9rem, 3.4vw, 2.25rem)` |
 | 2 | Tipografía / interlineado | `main p, main li { line-height: 1.1 }` | 17.6 px de caja para 16 px de letra | `line-height: 1.6` |
-| 3 | Espacio entre título y contenido | `.row > h2 { margin-bottom: 64px }` | 64 px donde la hoja usa 32 px (2rem) | `margin-bottom: 32px` |
+| 3.1 | Espacio entre título y contenido | `.row > h2 { margin-bottom: 64px }` | 64 px donde la hoja usa 32 px (2rem) | `margin-bottom: 32px` |
+| 3.2 | Espacio entre título y contenido | `#about h2`, `#projects > h2` y sus `row-gap` | márgenes de 4/12 px y `row-gap` de 20 px, fuera del paso de 8 | `8px` / `16px` y `row-gap: 16px`, mismo hueco |
 
 ---
 
@@ -124,7 +125,9 @@ main > section > h2 {
 
 ---
 
-## Falla 3: Espacio — el margen inferior de los títulos fuera del paso de la hoja
+## Falla 3: Espacio entre los títulos y su contenido
+
+### 3.1 El margen inferior de `.row > h2` salía del paso de la hoja
 
 **Prompt:** «@css/generated.css En `.row > h2` el margen inferior está en `margin-bottom: 64px`. Ese valor duplica el paso `2rem` (32px = 4×8) con el que styles.css separa cada h2 de su contenido, y deja Experiencia, Educación y Certificaciones a 64px mientras Perfil y Proyectos quedan en 24/32px: el título se despega de su contenido. Cambia solo ese valor a `32px`, el paso de 4×8 de la escala, sin tocar márgenes de otros elementos, rellenos ni el interlineado.»
 
@@ -143,7 +146,7 @@ Los `h2` no tienen relleno ni borde: todo el aire es margen, y `main > section {
 
 **Causa:** `.row > h2 { margin-bottom: 64px }`. Es múltiplo de 8, pero está fuera del paso que usa la propia hoja para títulos: `main > section > h2 { margin: 0 0 2rem }` = 32 px (4×8). El rediseño lo duplicó, así que Experiencia, Educación y Certificaciones quedaban con el título a 64 px de su contenido mientras Perfil y Proyectos iban a 24/32 px. Los 80 px del `row-gap` de `main` están reservados para separar secciones, no título y contenido.
 
-Sobre los 4 px y 12 px de Perfil y Proyectos: no son múltiplos de 8 por sí solos, pero se suman al `row-gap: 20px` de esas retículas y dan 24/32 px, que sí caen en la escala. Por eso se dejaron como estaban.
+Perfil y Proyectos seguían con márgenes de 4 y 12 px, que no son múltiplos de 8 por sí solos; se abordan en 3.2.
 
 **Corrección:** `margin-bottom: 32px`, el paso de 4×8 (2rem) que ya usa la hoja.
 
@@ -167,6 +170,42 @@ Sobre los 4 px y 12 px de Perfil y Proyectos: no son múltiplos de 8 por sí sol
 
 Todos los títulos separan su contenido con 32 px (Perfil, 24 px por su retícula propia) y los 80 px quedan solo entre secciones. No se tocaron rellenos, márgenes de otros elementos ni el interlineado.
 
+### 3.2 Los márgenes de Perfil y Proyectos tampoco caían en el paso
+
+**Prompt:** «@css/styles.css En Perfil y Proyectos el `h2` lleva `margin-bottom` de `0.25rem` (4px) y `0.75rem` (12px), y el `row-gap` de esas dos retículas es `1.25rem` (20px): ninguno de esos valores es múltiplo de 8. Ajusta el margen y el `row-gap` de cada sección para que los dos caigan en el paso de 8 px, sin que cambie el hueco visible entre el título y su contenido (24 px en Perfil, 32 px en Proyectos) y sin tocar el resto de la página.»
+
+**Causa:** 3.1 dejó los márgenes de Perfil (4 px) y Proyectos (12 px) como estaban porque, sumados a los 20 px del `row-gap`, daban un hueco de 24/32 px que sí cae en la escala. El total era correcto, pero cada sumando por separado no: 4, 12 y 20 no son múltiplos de 8, así que el paso de la hoja se cumplía por compensación entre dos propiedades y se rompía en cuanto una de las dos cambiara.
+
+**Corrección:** se reparte el mismo hueco entre valores que sí son múltiplos de 8, en `css/styles.css`.
+
+```css
+#about {
+  row-gap: 16px;
+}
+
+#about h2 {
+  margin-bottom: 8px;
+}
+
+#projects {
+  column-gap: 1.25rem;
+  row-gap: 16px;
+}
+
+#projects > h2 {
+  margin-bottom: 16px;
+}
+```
+
+**Verificación:**
+
+| Sección | Margen abajo | `row-gap` | Hueco hasta el contenido |
+|---|---|---|---|
+| Perfil | 4 px → **8 px** | 20 px → **16 px** | 24 px (sin cambio) |
+| Proyectos | 12 px → **16 px** | 20 px → **16 px** | 32 px (sin cambio) |
+
+El hueco visible entre título y contenido no se movió en ninguna de las dos secciones. En `#about` el `row-gap` solo separa el `h2` de las dos columnas, así que ahí no hay otro efecto. En `#projects` la retícula pasa a 2 columnas a ≤940 px y a 1 columna a ≤620 px, y en esos anchos el `row-gap` también separa las tarjetas entre sí: quedan a 16 px en lugar de 20 px, 4 px más juntas que antes.
+
 ---
 
 ## Estado final de las reglas corregidas
@@ -188,14 +227,27 @@ main > section > h2 {
   margin-bottom: 32px;
 }
 
+#about {
+  row-gap: 16px;
+}
+
+#about h2 { margin-bottom: 8px; }
+
+#projects {
+  column-gap: 1.25rem;
+  row-gap: 16px;
+}
+
+#projects > h2 { margin-bottom: 16px; }
+
 main p,
 main li { line-height: 1.6; }
 ```
 
-Escala resultante, de mayor a menor: `h1` 80.77 px → `h2` 36 px → `h3` 20 px → entradilla 20.19 px → cuerpo 16 px → tarjetas 14.72 px → `footer` 12.48 px → `nav` 11.2 px → eyebrow / chips / metadatos 10.88 px. Ritmo vertical: 32 px entre título y contenido, 80 px entre secciones.
+Escala resultante, de mayor a menor: `h1` 80.77 px → `h2` 36 px → `h3` 20 px → entradilla 20.19 px → cuerpo 16 px → tarjetas 14.72 px → `footer` 12.48 px → `nav` 11.2 px → eyebrow / chips / metadatos 10.88 px. Ritmo vertical: 32 px entre título y contenido (24 px en Perfil), 80 px entre secciones, y todos los márgenes y huecos de las retículas en múltiplos de 8.
 
 ## Observaciones pendientes (no corregidas)
 
 - El eyebrow usa `color: #A8A29A` sobre `#EAE6DC`: contraste cercano a 2:1, por debajo del 4.5:1 recomendado para texto pequeño. Es un problema de contraste, no de jerarquía.
-- El `row-gap: 1.25rem` (20 px) de `#about` y `#projects` no cae en la escala de 8; se compensa con los márgenes de 4 y 12 px, así que el hueco visible sí queda en 24/32 px.
+- El `row-gap` de `#projects` a ≤940 px también separa las tarjetas entre sí, así que quedaron a 16 px en lugar de 20 px (ver 3.2). Es el único efecto de la corrección fuera del hueco título-contenido.
 - No se tocaron los problemas de estructura ya conocidos del HTML (el `<lu>` en `#experience`, las etiquetas «Perfil» repetidas en el `nav` y las imágenes que apuntan a `/publico/img/muestras/` y `foto.jpg`, que no están en el repo).

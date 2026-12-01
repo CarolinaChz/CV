@@ -171,6 +171,38 @@ main > section > h2 {
 
 Se conservan el mínimo (1.9rem) y la pendiente (3.4vw) de la hoja y solo baja el techo al paso 2.25rem del rediseño. Resultado: 36 px en escritorio ancho, 33.4 px a 1000 px, 30.4 px por debajo de 880 px, 29.6 px en móvil; relación con el `h1` entre 1.53 y 2.27 (antes 1.29 en el punto más apretado). Interlineado sin cambios: 25.6 / 26.1 / 25.1 / 17.4 px.
 
+## Márgenes de Perfil y Proyectos en el paso de 8
+
+**Modelo:** DeepSeek V4.1 Flash Free
+
+**Prompt:** «@css/styles.css En Perfil y Proyectos el `h2` lleva `margin-bottom` de `0.25rem` (4px) y `0.75rem` (12px), y el `row-gap` de esas dos retículas es `1.25rem` (20px): ninguno de esos valores es múltiplo de 8. Ajusta el margen y el `row-gap` de cada sección para que los dos caigan en el paso de 8 px, sin que cambie el hueco visible entre el título y su contenido (24 px en Perfil, 32 px en Proyectos) y sin tocar el resto de la página.»
+
+**Lo que quedaba mal:** la corrección de `.row > h2` (64 px → 32 px) arregló Experiencia, Educación y Certificaciones, pero Perfil y Proyectos seguían con `0.25rem` (4 px) y `0.75rem` (12 px) de margen, y con `row-gap: 1.25rem` (20 px) en la retícula. El hueco total daba 24/32 px, que sí cae en la escala, pero solo porque un valor fuera de paso compensaba al otro.
+
+**Corrección en `css/styles.css`:**
+
+```css
+#about {
+  row-gap: 16px;
+}
+
+#about h2 {
+  margin-bottom: 8px;
+}
+
+#projects {
+  column-gap: 1.25rem;
+  row-gap: 16px;
+}
+
+#projects > h2 {
+  margin-bottom: 16px;
+}
+```
+
+El hueco visible no cambió: Perfil sigue en 8 + 16 = 24 px y Proyectos en 16 + 16 = 32 px. En `#about` el `row-gap` solo separa el título de las dos columnas. En `#projects`, a ≤940 px (2 columnas) y ≤620 px (1 columna) el `row-gap` también separa las tarjetas, que quedan 4 px más juntas que antes (16 px en lugar de 20 px); es el único efecto fuera del hueco título-contenido.
+
+
 
 
 
