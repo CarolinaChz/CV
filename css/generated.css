@@ -19,9 +19,11 @@ header {
 /* El eyebrow no es texto de lectura: a 0.875rem (14px) quedaba más grande
    que el nav (11.2px), que el footer (12.48px) y casi igual que el cuerpo de
    las tarjetas (14.72px). Vuelve al paso 0.68rem (10.88px) de styles.css. */
+/* El #A8A29A daba 2.03:1 sobre el #EAE6DC que este mismo archivo pone al
+   .top-bar. Este gris cálido llega a 4.78:1 sin cambiar el tamaño. */
 .top-bar p {
   margin: 0;
-  color: #A8A29A;
+  color: #67635E;
   font-size: 0.68rem;
 }
 

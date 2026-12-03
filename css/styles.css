@@ -147,7 +147,9 @@ nav a {
   position: relative;
   display: inline-block;
   padding: 0.2rem 0;
-  color: var(--muted);
+  /* 4.77:1 sobre el #EAE6DC que el rediseño puso detrás del nav; con
+     --muted (#69736d) se quedaba en 3.94:1. */
+  color: #5D665F;
   font-size: 0.7rem;
   font-weight: 600;
   letter-spacing: 0.16em;
@@ -215,7 +217,10 @@ main > section > h2 {
 main > section > h2::before {
   content: "0" counter(section);
   flex: none;
-  color: var(--gold);
+  /* --gold (#c6a15b) daba 2.32:1 sobre el papel: 10.56 px no son texto
+     grande. Este oro oscuro llega a 5.47:1 (4.93:1 sobre el tinte más
+     cargado del degradado). */
+  color: #7B6335;
   font-family: var(--sans);
   font-size: 0.66rem;
   font-weight: 700;
